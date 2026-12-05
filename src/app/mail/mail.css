@@ -549,7 +549,7 @@
 /* Toast */
 .mail-toast {
   position: fixed;
-  bottom: 22px;
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
   background: rgba(14, 14, 16, 0.97);
@@ -583,6 +583,7 @@
   .mail-reader {
     position: fixed;
     inset: 58px 0 0 0;
+    top: calc(58px + env(safe-area-inset-top, 0px));
     background: var(--void);
     z-index: 40;
     padding: 20px;
@@ -692,6 +693,8 @@
   align-items: center;
   justify-content: center;
   padding: 20px;
+  padding-top: calc(20px + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
 }
 .mail-settings {
   width: min(520px, 100%);
@@ -912,6 +915,7 @@
   background: var(--void);
   border-right: 1px solid var(--line);
   padding: 14px 12px;
+  padding-top: calc(14px + env(safe-area-inset-top, 0px));
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -1107,7 +1111,7 @@
   .mail-reader {
     position: fixed;
     inset: 0;
-    top: 58px;
+    top: calc(58px + env(safe-area-inset-top, 0px));
     background: var(--void);
     z-index: 40;
     display: none;
@@ -1124,6 +1128,7 @@
     border: 0;
     border-radius: 0;
     z-index: 60;
+    padding-top: env(safe-area-inset-top, 0px);
   }
   .mail-compose textarea { flex: 1; }
   .mail-search { max-width: none; }
