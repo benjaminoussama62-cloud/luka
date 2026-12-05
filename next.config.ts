@@ -3,7 +3,16 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
-  allowedDevOrigins: ["127.0.0.1", "localhost", "192.168.100.5"],
+  allowedDevOrigins: [
+    "127.0.0.1",
+    "localhost",
+    "192.168.100.5",
+    "mail.localhost",
+    "mbongo.localhost",
+    "studio.localhost",
+    "developer.localhost",
+    "developers.localhost",
+  ],
   serverExternalPackages: ["libsql", "@libsql/client", "better-sqlite3"],
   async redirects() {
     return [

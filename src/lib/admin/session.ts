@@ -226,13 +226,16 @@ export async function setAdminCookie(token: string) {
     secure,
     sameSite: "lax",
     path: "/",
+    domain: process.env.AYEBA_COOKIE_DOMAIN?.trim() || undefined,
     maxAge: ADMIN_SESSION_HOURS * 3600,
   });
 }
 
 export async function clearAdminCookie() {
   const jar = await cookies();
-  jar.delete(ADMIN_COOKIE);
+  const domain = process.env.AYEBA_COOKIE_DOMAIN?.trim();
+  if (domain) jar.set(ADMIN_COOKIE, "", { path: "/", domain, maxAge: 0 });
+  else jar.delete(ADMIN_COOKIE);
 }
 
 export function listAdminSessions(adminId?: string) {

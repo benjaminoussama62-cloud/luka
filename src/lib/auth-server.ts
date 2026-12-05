@@ -96,6 +96,13 @@ export function isAyebaAccount(user: SessionUser): boolean {
   return user.provider === "email" || user.provider === "mail";
 }
 
+/** Domaine de cookie partagé — "ayeba.app" rend la session valide sur
+ *  tous les sous-domaines produits (mail.ayeba.app, mbongo.ayeba.app…).
+ *  Vide en dev : cookie host-only (localhost). */
+function cookieDomain(): string | undefined {
+  return process.env.AYEBA_COOKIE_DOMAIN?.trim() || undefined;
+}
+
 export async function setSessionCookie(token: string) {
   const jar = await cookies();
   const secure =
@@ -107,13 +114,17 @@ export async function setSessionCookie(token: string) {
     secure,
     sameSite: "lax",
     path: "/",
+    domain: cookieDomain(),
     maxAge: SESSION_DAYS * 24 * 60 * 60,
   });
 }
 
 export async function clearSessionCookie() {
   const jar = await cookies();
-  jar.delete(SESSION_COOKIE);
+  const domain = cookieDomain();
+  // Un cookie posé avec Domain= ne s'efface qu'avec le même Domain.
+  if (domain) jar.set(SESSION_COOKIE, "", { path: "/", domain, maxAge: 0 });
+  else jar.delete(SESSION_COOKIE);
 }
 
 const COLORS = ["#e85d04", "#ff6b35", "#64748b", "#94a3b8", "#f97316", "#78716c"];

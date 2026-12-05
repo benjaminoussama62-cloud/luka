@@ -49,6 +49,7 @@ export function MobileBrowserChrome({ onSearch }: Props) {
   const {
     tabs,
     activeTab,
+    updateTabSnapshot,
     openWebTab,
     navigateWebTab,
     webGoBack,
@@ -563,7 +564,19 @@ export function MobileBrowserChrome({ onSearch }: Props) {
           <button
             type="button"
             className="ayeba-mobile-tabs-btn"
-            onClick={() => setTabsOpen(true)}
+            onClick={() => {
+              // Vignette fraiche a l'ouverture (comme Safari) : la carte
+              // montre la page telle qu'on la quitte, pas au chargement.
+              if (native && activeTab?.kind === "web") {
+                void nativeBrowser()
+                  ?.capture()
+                  .then((r) => {
+                    if (r?.data) updateTabSnapshot(activeTab.id, r.data);
+                  })
+                  .catch(() => {});
+              }
+              setTabsOpen(true);
+            }}
             aria-label={`Onglets (${tabs.length})`}
           >
             <IconTabs size={22} />
