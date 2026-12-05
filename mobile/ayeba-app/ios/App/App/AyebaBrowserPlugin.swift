@@ -14,7 +14,7 @@ import SafariServices
 /// Navigateur natif AYEBA pour iOS — WKWebView flottant au-dessus du bridge
 /// Capacitor, comme le plugin Android (open/frame/hidden/tabs/capture).
 @objc(AyebaBrowserPlugin)
-public class AyebaBrowserPlugin: CAPPlugin, WKNavigationDelegate, WKUIDelegate, CLLocationManagerDelegate {
+public class AyebaBrowserPlugin: CAPPlugin, WKNavigationDelegate, WKUIDelegate, CLLocationManagerDelegate, UIScrollViewDelegate {
 
     private var container: UIView?
     private var browserWebView: WKWebView?
@@ -34,6 +34,7 @@ public class AyebaBrowserPlugin: CAPPlugin, WKNavigationDelegate, WKUIDelegate, 
     private var speechTask: SFSpeechRecognitionTask?
     private var speechCall: CAPPluginCall?
     private var speechFinalText = ""
+    private var lastScrollY: CGFloat = 0
 
     // MARK: - Cycle de vie
 
@@ -60,6 +61,7 @@ public class AyebaBrowserPlugin: CAPPlugin, WKNavigationDelegate, WKUIDelegate, 
         wv.isOpaque = false
         wv.backgroundColor = UIColor(red: 5/255, green: 5/255, blue: 7/255, alpha: 1)
         wv.addObserver(self, forKeyPath: #keyPath(WKWebView.estimatedProgress), options: .new, context: nil)
+        wv.scrollView.delegate = self
         c.addSubview(wv)
         browserWebView = wv
         return wv
@@ -70,6 +72,15 @@ public class AyebaBrowserPlugin: CAPPlugin, WKNavigationDelegate, WKUIDelegate, 
         if keyPath == #keyPath(WKWebView.estimatedProgress), let wv = browserWebView {
             notifyListeners("progress", data: ["value": wv.estimatedProgress])
         }
+    }
+
+    // MARK: - UIScrollViewDelegate — barres immersives (comme Safari :
+    // scroll vers le bas -> chrome cache, vers le haut -> visible)
+    public func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        let y = scrollView.contentOffset.y + scrollView.adjustedContentInset.top
+        let dy = y - lastScrollY
+        lastScrollY = y
+        notifyListeners("scroll", data: ["dy": dy, "y": y])
     }
 
     // MARK: - Methodes JS

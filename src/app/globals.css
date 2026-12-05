@@ -1160,7 +1160,9 @@ select option {
   align-items: center;
   justify-content: center;
   min-height: calc(100svh - 2rem);
-  padding-top: 3rem;
+  /* Header fixe (langue + connexion) + encoche iOS — le logo ne passe
+     plus sous les boutons flottants. */
+  padding-top: calc(env(safe-area-inset-top, 0px) + 4.25rem);
 }
 
 .ayeba-home-header {
