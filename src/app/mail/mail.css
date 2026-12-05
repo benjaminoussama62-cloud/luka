@@ -1367,3 +1367,36 @@
 .mail-smart-chip:hover { background: color-mix(in srgb, var(--accent) 20%, transparent); }
 .mail-smart-chip:active { transform: scale(.97); }
 .mail-smart-chip strong { font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+
+/* ── Corps HTML des mails externes (newsletters, mails riches) ───────────── */
+.mail-html-wrap { padding: 16px; }
+.mail-html-imgnote {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 10px; padding: 8px 12px;
+  border: 1px solid var(--line); border-radius: 10px;
+  background: rgba(255,255,255,0.03);
+  font-size: 12px; color: var(--muted);
+}
+.mail-html-imgnote button {
+  flex-shrink: 0; padding: 5px 12px; border-radius: 999px;
+  border: 1px solid var(--line-bright);
+  background: none; color: var(--ink); font-size: 12px; cursor: pointer;
+}
+.mail-html-imgnote button:hover { background: rgba(255,255,255,0.06); }
+/* Cadre clair : les mails HTML sont conçus pour fond blanc — on les rend
+   dans une carte claire pour préserver leurs couleurs/la lisibilité. */
+.mail-html-frame {
+  background: #ffffff; color: #1a1a1a;
+  border-radius: 12px; padding: 20px;
+  overflow-x: auto;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px; line-height: 1.6;
+}
+.mail-html-frame img {
+  max-width: 100%; height: auto;
+}
+.mail-html-frame img[data-blocked-src] { display: none; }
+.mail-html-frame a { color: #c2410c; }
+.mail-html-frame a:hover { text-decoration: underline; }
+.mail-html-frame table { max-width: 100%; }
+.mail-html-frame pre { white-space: pre-wrap; }

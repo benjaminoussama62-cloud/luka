@@ -114,6 +114,8 @@ export type MailMessage = {
   to: string[];
   subject: string;
   body: string;
+  /** Version HTML du corps (mails externes HTML) — absente si texte simple. */
+  html?: string;
   read: boolean;
   starred: boolean;
   kind: "mail" | "bounce" | "system";
@@ -211,11 +213,29 @@ async function toMessage(r: MsgRow, full: boolean): Promise<MailMessage> {
       attachments: full ? await listAttachmentMeta(r.id) : [],
     };
   }
+  const rawBody = decryptText(r.body_enc);
+  const unpacked = unpackMailBody(rawBody);
   return {
     ...base,
     subject: decryptText(r.subject_enc),
-    body: full ? decryptText(r.body_enc) : decryptText(r.body_enc).replace(/\s+/g, " ").slice(0, 140),
+    body: full ? unpacked.text : unpacked.text.replace(/\s+/g, " ").slice(0, 140),
+    html: full ? unpacked.html : undefined,
   };
+}
+
+/** Corps packé {t,h} (mails HTML) → texte + html ; texte brut inchangé. */
+export function unpackMailBody(raw: string): { text: string; html?: string } {
+  if (raw.startsWith('{"t":')) {
+    try {
+      const p = JSON.parse(raw) as { t?: unknown; h?: unknown };
+      if (typeof p.t === "string") {
+        return { text: p.t, html: typeof p.h === "string" && p.h ? p.h : undefined };
+      }
+    } catch {
+      /* pas du JSON — texte brut */
+    }
+  }
+  return { text: raw };
 }
 
 // ── Comptes ────────────────────────────────────────────────────────────────
@@ -785,6 +805,10 @@ export async function receiveExternalMail(opts: {
   const subj = String(opts.subject || "(sans objet)").slice(0, 300);
   const listUnsub = String(opts.listUnsub || "").slice(0, 500);
   const body = String(opts.body || "").slice(0, 200_000);
+  const html = String(opts.html || "").slice(0, 400_000).trim();
+  // HTML embarqué dans le corps : {t,h} JSON — rétrocompatible (le lecteur
+  // retombe sur le texte brut si le JSON ne parse pas).
+  const bodyPayload = html ? JSON.stringify({ t: body, h: html }) : body;
   const threadId = opts.messageId ? `ext-${opts.messageId.slice(0, 80)}` : uid();
   // Pièces jointes : même garde-fou que l'envoi (max 3, taille plafonnée),
   // uniquement pour les comptes avec coffre (elles sont scellées pour lui).
@@ -808,7 +832,7 @@ export async function receiveExternalMail(opts: {
     }
     const pub = await vaultPublicKey(acc.id);
     if (pub) {
-      const sealed = await sealMessage(pub, subj, body, files, await vaultMlkemKey(acc.id) ?? undefined);
+      const sealed = await sealMessage(pub, subj, bodyPayload, files, await vaultMlkemKey(acc.id) ?? undefined);
       const messageId = await insertSealed({
         threadId,
         accountId: acc.id,
@@ -851,7 +875,7 @@ export async function receiveExternalMail(opts: {
         fromName: String(opts.fromName || "").slice(0, 120),
         to: [origAddr],
         subject: subj,
-        body,
+        body: bodyPayload,
         kind: "mail",
         listUnsub,
       });

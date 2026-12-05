@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { isMobileApp, downloadGeneratedFile } from "@/lib/mobile-app";
+import { MailHtmlBody } from "@/components/mail/MailHtmlBody";
 import { decryptBytes, decryptUtf8, openContentKey, type VaultSession } from "@/lib/mail/e2ee";
 import { sendSealedMessage } from "@/components/mail/send-sealed";
 import { SecurityPane, VaultCreate, VaultUnlock, type VaultInfo } from "@/components/mail/VaultScreens";
@@ -45,6 +46,8 @@ type Msg = {
   to: string[];
   subject: string;
   body: string;
+  /** Version HTML (mails externes riches) — sanitizée avant affichage. */
+  html?: string;
   read: boolean;
   starred: boolean;
   kind: "mail" | "bounce" | "system";
@@ -65,9 +68,25 @@ type ThreadMsg = {
   msg: Msg;
   subject: string;
   body: string;
+  html?: string;
   files: OpenFile[];
   failed?: boolean;
 };
+
+/** Corps packé {t,h} (mails HTML scellés) → texte + html ; texte brut inchangé. */
+function unpackMailBody(raw: string): { text: string; html?: string } {
+  if (raw.startsWith('{"t":')) {
+    try {
+      const p = JSON.parse(raw) as { t?: unknown; h?: unknown };
+      if (typeof p.t === "string") {
+        return { text: p.t, html: typeof p.h === "string" && p.h ? p.h : undefined };
+      }
+    } catch {
+      /* pas du JSON — texte brut */
+    }
+  }
+  return { text: raw };
+}
 
 type ComposeInit = { to?: string; subject?: string; body?: string; draftId?: string; files?: File[] };
 
@@ -434,14 +453,14 @@ export function MailApp() {
 
   const decryptOne = useCallback(
     async (message: Msg): Promise<ThreadMsg> => {
-      if (message.enc !== 1) return { msg: message, subject: message.subject, body: message.body, files: [] };
+      if (message.enc !== 1) return { msg: message, subject: message.subject, body: message.body, html: message.html, files: [] };
       if (!vault || !message.wrap || !message.sealedSubject || !message.sealedBody) {
         return { msg: message, subject: "Message chiffré", body: "", files: [], failed: true };
       }
       try {
         const key = await openContentKey(vault, message.wrap);
         const subject = await decryptUtf8(key, message.sealedSubject);
-        const body = await decryptUtf8(key, message.sealedBody);
+        const { text: body, html } = unpackMailBody(await decryptUtf8(key, message.sealedBody));
         const files: OpenFile[] = [];
         for (const a of message.attachments || []) {
           let name = "Pièce jointe", mime = "application/octet-stream";
@@ -452,7 +471,7 @@ export function MailApp() {
           } catch { /* métadonnées illisibles — nom générique */ }
           files.push({ id: a.id, name, mime, iv: a.fileIv, size: a.byteSize, key });
         }
-        return { msg: message, subject, body, files };
+        return { msg: message, subject, body, html, files };
       } catch {
         return { msg: message, subject: "Message chiffré", body: "", files: [], failed: true };
       }
@@ -482,7 +501,7 @@ export function MailApp() {
     }
     setContentKey(mine.files.find((f) => f.key)?.key ?? null);
     setOpenFiles(mine.files);
-    setOpen({ ...message, subject: mine.subject, body: mine.body });
+    setOpen({ ...message, subject: mine.subject, body: mine.body, html: mine.html });
     // Vue conversation : tous les messages du fil, déchiffrés.
     if (message.threadId) {
       const tr = await fetch(`/api/mail/messages?thread=${encodeURIComponent(message.threadId)}`);
@@ -1429,6 +1448,8 @@ export function MailApp() {
                       <div className="mail-msg-body" style={{ color: "var(--faint)", fontStyle: "italic" }}>
                         Message chiffré — déverrouillez le coffre pour le lire.
                       </div>
+                    ) : t.html ? (
+                      <MailHtmlBody html={t.html} />
                     ) : (
                       <div className="mail-msg-body">{t.body}</div>
                     )}
