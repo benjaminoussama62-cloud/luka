@@ -1176,6 +1176,14 @@ select option {
   justify-content: flex-end;
   gap: 0.5rem;
   padding: max(0.75rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 0.75rem max(1rem, env(safe-area-inset-left));
+  background: linear-gradient(
+    to bottom,
+    rgba(5, 8, 14, 0.92) 0%,
+    rgba(5, 8, 14, 0.75) 60%,
+    rgba(5, 8, 14, 0) 100%
+  );
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.6s var(--ease-out);

@@ -85,7 +85,11 @@ function loadTabs(): AyebaTab[] | null {
 /** Persiste les onglets sur l'appareil — les onglets privés ne sont JAMAIS écrits. */
 function persistTabs(tabs: AyebaTab[], activeId: string) {
   try {
-    const visible = tabs.filter((t) => !t.private);
+    // Les vignettes base64 ne sont pas persistées : elles exploseraient le
+    // quota localStorage et se régénèrent au rechargement de l'onglet.
+    const visible = tabs
+      .filter((t) => !t.private)
+      .map((t) => (t.kind === "web" ? { ...t, snapshot: undefined } : t));
     localStorage.setItem(TABS_KEY, JSON.stringify(visible.length ? visible : defaultTabs()));
     const persistedActive = visible.some((t) => t.id === activeId) ? activeId : (visible[0]?.id ?? "home");
     localStorage.setItem(`${TABS_KEY}.active`, persistedActive);

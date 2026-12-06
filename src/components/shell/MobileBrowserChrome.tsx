@@ -109,6 +109,24 @@ export function MobileBrowserChrome({ onSearch }: Props) {
     return () => window.removeEventListener("ayeba:browser-scroll", onScroll);
   }, []);
 
+  // Meme comportement sur la page web elle-meme (accueil, resultats) :
+  // le scroll DOM produit le meme evenement -> chrome cache/affiche.
+  useEffect(() => {
+    let lastY = window.scrollY;
+    const onDomScroll = (e: Event) => {
+      if (e.target !== document) return;
+      const y = window.scrollY;
+      const dy = y - lastY;
+      lastY = y;
+      window.dispatchEvent(
+        new CustomEvent("ayeba:browser-scroll", { detail: { dy, y } }),
+      );
+    };
+    window.addEventListener("scroll", onDomScroll, { capture: true, passive: true });
+    return () =>
+      window.removeEventListener("scroll", onDomScroll, { capture: true });
+  }, []);
+
   // Toasts (telechargements natifs...).
   useEffect(() => {
     const onToast = (e: Event) => {
