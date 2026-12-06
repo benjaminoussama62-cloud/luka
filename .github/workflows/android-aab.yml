@@ -13,6 +13,7 @@ jobs:
     env:
       KS_B64: ${{ secrets.AYEBA_KEYSTORE_BASE64 }}
       KS_PASS: ${{ secrets.AYEBA_KEYSTORE_PASS }}
+      PLAY_SA: ${{ secrets.GOOGLE_PLAY_SA_JSON }}
     permissions:
       contents: write
     defaults:
@@ -97,3 +98,19 @@ jobs:
             Package : `app.ayeba.mobile` — versionCode ${{ env.AYEBA_VERSION_CODE }}
           files: mobile/ayeba-app/android/app/build/outputs/bundle/release/app-release.aab
           overwrite_files: true
+
+      # Upload auto vers Play Console (track "internal") si le secret
+      # GOOGLE_PLAY_SA_JSON (service account JSON) est configure.
+      # Meme principe que l'upload TestFlight cote iOS.
+      - name: Upload vers Google Play (tests internes)
+        if: ${{ env.PLAY_SA != '' }}
+        uses: r0adkll/upload-google-play@v1.3.0
+        env:
+          AYEBA_VERSION_CODE: "21"
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SA_JSON }}
+          packageName: app.ayeba.mobile
+          releaseFiles: mobile/ayeba-app/android/app/build/outputs/bundle/release/app-release.aab
+          track: internal
+          status: completed
+          releaseName: "AYEBA ${{ env.AYEBA_VERSION_CODE }}"
