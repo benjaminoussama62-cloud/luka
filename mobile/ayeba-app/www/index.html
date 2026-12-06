@@ -1,42 +1,101 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#050507" />
-    <title>AYEBA</title>
-    <style>
-      * {
-        box-sizing: border-box;
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#050507">
+  <meta name="color-scheme" content="dark">
+  <title>AYEBA</title>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #050507;
+      overflow: hidden;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .splash {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 26px;
+      transform: translateY(-4vh);
+    }
+    .mark {
+      width: 118px;
+      height: 118px;
+      opacity: 0;
+      transform: scale(0.82);
+      animation: markIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .word {
+      color: #fff;
+      font-family: -apple-system, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      font-weight: 300;
+      letter-spacing: 0.55em;
+      text-indent: 0.55em;
+      opacity: 0;
+      animation: wordIn 0.5s ease 0.28s forwards;
+    }
+    .bar {
+      position: absolute;
+      bottom: 22vh;
+      width: 96px;
+      height: 2px;
+      border-radius: 2px;
+      background: rgba(125, 240, 255, 0.14);
+      overflow: hidden;
+      opacity: 0;
+      animation: wordIn 0.4s ease 0.4s forwards;
+    }
+    .bar::after {
+      content: "";
+      display: block;
+      width: 40%;
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #38c9ff, #ff8a3d);
+      animation: slide 0.9s ease-in-out infinite;
+    }
+    @keyframes markIn {
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes wordIn {
+      to { opacity: 1; }
+    }
+    @keyframes slide {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(360%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mark, .word, .bar, .bar::after { animation-duration: 0.01s; animation-delay: 0s; }
+    }
+  </style>
+</head>
+<body>
+  <div class="splash">
+    <img class="mark" src="ayeba-mark.png" alt="AYEBA">
+    <div class="word">AYEBA</div>
+    <div class="bar"></div>
+  </div>
+  <script>
+    (function () {
+      var target = "https://ayeba.app/?app=1";
+      var min = 650; // laisse respirer l'animation, sans bloquer le lancement
+      var t0 = Date.now();
+      function go() {
+        var wait = Math.max(0, min - (Date.now() - t0));
+        setTimeout(function () { location.replace(target); }, wait);
       }
-      body {
-        margin: 0;
-        min-height: 100dvh;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 1rem;
-        background: #050507;
-        color: #f5f5f7;
-        font-family: system-ui, sans-serif;
-      }
-      .mark {
-        font-size: 2rem;
-        font-weight: 700;
-        letter-spacing: 0.2em;
-      }
-      .sub {
-        font-size: 0.85rem;
-        color: #888;
-      }
-    </style>
-  </head>
-  <body>
-    <p class="mark">AYEBA</p>
-    <p class="sub">Connexion…</p>
-    <script>
-      location.replace("https://ayeba.app/?app=1");
-    </script>
-  </body>
+      if (document.readyState === "complete") go();
+      else window.addEventListener("load", go);
+      // Securite : si le load traine, on part quand meme.
+      setTimeout(go, 2500);
+    })();
+  </script>
+</body>
 </html>

@@ -251,39 +251,28 @@ public class AyebaBrowserPlugin: CAPPlugin, WKNavigationDelegate, WKUIDelegate, 
         call.resolve()
     }
 
-    /// Capture JPEG de la page — equivalent du draw() Android, via takeSnapshot.
-    /// takeSnapshot peut renvoyer nil si la vue vient d'etre posee : un retry
-    /// differe une fois couvre ce cas au lieu de rendre la vignette vide.
+    /// Capture JPEG de la page — equivalent du draw() Android.
+    /// drawHierarchy rend le DERNIER frame committe : fonctionne meme quand
+    /// le container est masque (vue onglets), contrairement a takeSnapshot
+    /// qui renvoie nil sur une vue non affichee. takeSnapshot reste le
+    /// premier essai (API officielle), drawHierarchy sert de repli fiable.
     @objc func capture(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
-            guard let wv = self.browserWebView, !wv.isHidden else {
+            guard let wv = self.browserWebView, wv.bounds.width > 0 else {
                 call.resolve([:])
                 return
             }
             let config = WKSnapshotConfiguration()
             config.rect = wv.bounds
-            wv.takeSnapshot(with: config) { [weak self] image, _ in
-                if let img = image,
-                   let data = img.jpegData(compressionQuality: 0.55) {
-                    call.resolve(["data": "data:image/jpeg;base64," + data.base64EncodedString()])
-                    return
+            wv.takeSnapshot(with: config) { image, _ in
+                let img = image ?? UIGraphicsImageRenderer(bounds: wv.bounds).image { _ in
+                    wv.drawHierarchy(in: wv.bounds, afterScreenUpdates: false)
                 }
-                guard let wv2 = self?.browserWebView, !wv2.isHidden else {
+                guard let data = img.jpegData(compressionQuality: 0.55) else {
                     call.resolve([:])
                     return
                 }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                    let retry = WKSnapshotConfiguration()
-                    retry.rect = wv2.bounds
-                    wv2.takeSnapshot(with: retry) { image2, _ in
-                        guard let img2 = image2,
-                              let data2 = img2.jpegData(compressionQuality: 0.55) else {
-                            call.resolve([:])
-                            return
-                        }
-                        call.resolve(["data": "data:image/jpeg;base64," + data2.base64EncodedString()])
-                    }
-                }
+                call.resolve(["data": "data:image/jpeg;base64," + data.base64EncodedString()])
             }
         }
     }
