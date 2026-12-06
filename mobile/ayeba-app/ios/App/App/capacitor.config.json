@@ -10,7 +10,8 @@
 			"ayeba.app",
 			"*.ayeba.app",
 			"localhost"
-		]
+		],
+		"url": "https://ayeba.app/?app=1"
 	},
 	"android": {
 		"backgroundColor": "#050507",
@@ -24,7 +25,7 @@
 	},
 	"plugins": {
 		"SplashScreen": {
-			"launchShowDuration": 1000,
+			"launchShowDuration": 1200,
 			"launchAutoHide": true,
 			"backgroundColor": "#050507",
 			"showSpinner": false,
