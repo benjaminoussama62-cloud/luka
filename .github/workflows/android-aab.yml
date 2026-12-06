@@ -102,8 +102,15 @@ jobs:
       # Upload auto vers Play Console (track "internal") si le secret
       # GOOGLE_PLAY_SA_JSON (service account JSON) est configure.
       # Meme principe que l'upload TestFlight cote iOS.
+      - name: Verif secret Play Console
+        id: playsa
+        run: |
+          if [ -n "$PLAY_SA" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT";
+          else echo "enabled=false" >> "$GITHUB_OUTPUT";
+          echo "::warning::Secret GOOGLE_PLAY_SA_JSON absent — AAB dispo en artefact/release, pas d'upload Play"; fi
+
       - name: Upload vers Google Play (tests internes)
-        if: ${{ env.PLAY_SA != '' }}
+        if: steps.playsa.outputs.enabled == 'true'
         uses: r0adkll/upload-google-play@v1.3.0
         env:
           AYEBA_VERSION_CODE: "21"
