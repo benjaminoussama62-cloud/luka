@@ -3,9 +3,10 @@
   "appName": "Ayeba Mail",
   "webDir": "www",
   "server": {
-    "url": "https://ayeba.app/mail",
+    "url": "https://ayebamail.ayeba.app",
     "cleartext": false,
-    "androidScheme": "https"
+    "androidScheme": "https",
+    "allowNavigation": ["*.ayeba.app", "ayeba.app"]
   },
   "android": {
     "backgroundColor": "#050507",

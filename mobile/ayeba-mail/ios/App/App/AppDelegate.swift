@@ -146,14 +146,14 @@ final class MailSplashLoadingView: UIView {
         frameLayer.path = framePath
         frameLayer.lineWidth = 6*s
 
-        // Enveloppe : corps 104..408 x 158..354 r30 + chevron — dégradé appliqué
-        // sur sa bounding box, comme l'icône du store.
+        // Enveloppe : corps 104..408 x 158..354 r30 + chevron — le mask doit
+        // être dans les coordonnées LOCALES du gradient (origine 0,0).
         let envBox = UIBezierPath(
-            roundedRect: CGRect(x: 104*s, y: 158*s, width: 304*s, height: 196*s),
+            roundedRect: CGRect(x: 0, y: 0, width: 304*s, height: 196*s),
             cornerRadius: 30*s)
-        envBox.move(to: CGPoint(x: 118*s, y: 182*s))
-        envBox.addLine(to: CGPoint(x: 256*s, y: 296*s))
-        envBox.addLine(to: CGPoint(x: 394*s, y: 182*s))
+        envBox.move(to: CGPoint(x: 14*s, y: 24*s))
+        envBox.addLine(to: CGPoint(x: 152*s, y: 138*s))
+        envBox.addLine(to: CGPoint(x: 290*s, y: 24*s))
         envMask.path = envBox.cgPath
         envMask.lineWidth = 24*s
         envGradient.frame = CGRect(x: 104*s, y: 158*s, width: 304*s, height: 196*s)
