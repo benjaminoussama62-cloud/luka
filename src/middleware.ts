@@ -57,23 +57,33 @@ function reject(status: number, error: string) {
 }
 
 /* ---------- Sous-domaines produits ----------
- * mail.ayeba.app/x      → réécriture interne /mail/x      (URL inchangée)
+ * ayebamail.ayeba.app/x → réécriture interne /mail/x      (URL inchangée)
  * mbongo.ayeba.app/x    → /mbongo/x
  * developer.ayeba.app   → /developers
  * studio.ayeba.app/x    → /studio/x
+ * (mail.ayeba.app est réservé au tracking Brevo — la webmail vit sur
+ *  ayebamail.)
  * Les chemins partagés (/connexion, /admin, /oauth, /api…) restent sur
  * l'apex — c'est là que vivent l'auth SSO et le back-office.
- * En dev : mail.localhost / mbongo.localhost… (Chrome résout *.localhost).
+ * En dev : ayebamail.localhost / mbongo.localhost… (Chrome résout *.localhost).
  */
 
 const ROOT_DOMAIN = (process.env.AYEBA_ROOT_DOMAIN || "ayeba.app").toLowerCase();
 
-/** sous-domaine → préfixe de route produit (segment apex) */
+/** sous-domaine → produit (segment apex) */
 const SUBDOMAINS: Record<string, string> = {
-  mail: "mail",
+  ayebamail: "mail",
   mbongo: "mbongo",
   developer: "developers",
   developers: "developers",
+  studio: "studio",
+};
+
+/** produit → sous-domaine canonique */
+const CANONICAL_SUB: Record<string, string> = {
+  mail: "ayebamail",
+  mbongo: "mbongo",
+  developers: "developer",
   studio: "studio",
 };
 
@@ -140,11 +150,10 @@ export function middleware(request: NextRequest) {
       const url = request.nextUrl.clone();
       url.pathname = path.slice(product.length + 1) || "/";
       return NextResponse.redirect(url, 308);
-    } else if (SUBDOMAINS[firstSeg] && SUBDOMAINS[firstSeg] !== product) {
-      // mail.ayeba.app/mbongo/x → mbongo.ayeba.app/x (produit ≠)
+    } else if (CANONICAL_SUB[firstSeg] && firstSeg !== product) {
+      // ayebamail.ayeba.app/mbongo/x → mbongo.ayeba.app/x (produit ≠)
       const url = request.nextUrl.clone();
-      const target = SUBDOMAINS[firstSeg] === "developers" ? "developer" : SUBDOMAINS[firstSeg];
-      url.host = `${target}.${hostNoPort.slice(sub.length + 1)}`;
+      url.host = `${CANONICAL_SUB[firstSeg]}.${hostNoPort.slice(sub.length + 1)}`;
       url.pathname = path.slice(firstSeg.length + 1) || "/";
       return NextResponse.redirect(url, 308);
     } else if (SHARED_ROOT.has(firstSeg) && !local.has(firstSeg)) {
@@ -164,9 +173,9 @@ export function middleware(request: NextRequest) {
   }
 
   // ── Canonique apex → sous-domaine (opt-in tant que le DNS n'est pas prêt)
-  //    AYEBA_SUBDOMAIN_REDIRECT=1 : ayeba.app/mail/x → mail.ayeba.app/x
-  if (!sub && process.env.AYEBA_SUBDOMAIN_REDIRECT === "1" && SUBDOMAINS[firstSeg] && firstSeg !== "api") {
-    const target = firstSeg === "developers" ? "developer" : firstSeg;
+  //    AYEBA_SUBDOMAIN_REDIRECT=1 : ayeba.app/mail/x → ayebamail.ayeba.app/x
+  if (!sub && process.env.AYEBA_SUBDOMAIN_REDIRECT === "1" && CANONICAL_SUB[firstSeg] && firstSeg !== "api") {
+    const target = CANONICAL_SUB[firstSeg];
     const url = request.nextUrl.clone();
     if (hostNoPort === "localhost" || hostNoPort === "127.0.0.1") {
       url.host = `${target}.localhost${url.port ? `:${url.port}` : ""}`;

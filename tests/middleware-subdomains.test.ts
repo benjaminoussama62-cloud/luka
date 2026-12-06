@@ -7,39 +7,39 @@ const loc = (r: Response) => r.headers.get("location");
 const rw = (r: Response) => r.headers.get("x-middleware-rewrite");
 
 describe("middleware — sous-domaines produits", () => {
-  it("mail.localhost/ réécrit vers /mail", () => {
-    const r = middleware(req("http://mail.localhost:3000/"));
+  it("ayebamail.localhost/ réécrit vers /mail", () => {
+    const r = middleware(req("http://ayebamail.localhost:3000/"));
     expect(rw(r)).toContain("/mail");
   });
 
-  it("mail.localhost/boite réécrit vers /mail/boite", () => {
-    const r = middleware(req("http://mail.localhost:3000/boite"));
+  it("ayebamail.localhost/boite réécrit vers /mail/boite", () => {
+    const r = middleware(req("http://ayebamail.localhost:3000/boite"));
     expect(rw(r)).toContain("/mail/boite");
   });
 
-  it("mail.localhost/mail/x retire le préfixe doublé", () => {
-    const r = middleware(req("http://mail.localhost:3000/mail/boite"));
+  it("ayebamail.localhost/mail/x retire le préfixe doublé", () => {
+    const r = middleware(req("http://ayebamail.localhost:3000/mail/boite"));
     expect(loc(r)).toContain("/boite");
   });
 
-  it("mail.localhost/support reste sur le produit (support mail)", () => {
-    const r = middleware(req("http://mail.localhost:3000/support"));
+  it("ayebamail.localhost/support reste sur le produit (support mail)", () => {
+    const r = middleware(req("http://ayebamail.localhost:3000/support"));
     expect(rw(r)).toContain("/mail/support");
   });
 
-  it("mail.localhost/connexion redirige vers l'apex (SSO)", () => {
-    const r = middleware(req("http://mail.localhost:3000/connexion"));
+  it("ayebamail.localhost/connexion redirige vers l'apex (SSO)", () => {
+    const r = middleware(req("http://ayebamail.localhost:3000/connexion"));
     expect(loc(r)).toBe("http://localhost:3000/connexion");
   });
 
-  it("mail.localhost/mbongo/x redirige vers le sous-domaine mbongo", () => {
-    const r = middleware(req("http://mail.localhost:3000/mbongo/wallet"));
+  it("ayebamail.localhost/mbongo/x redirige vers le sous-domaine mbongo", () => {
+    const r = middleware(req("http://ayebamail.localhost:3000/mbongo/wallet"));
     expect(loc(r)).toContain("mbongo.localhost");
     expect(loc(r)).toContain("/wallet");
   });
 
-  it("mail.localhost/api/* passe sans réécriture", () => {
-    const r = middleware(req("http://mail.localhost:3000/api/mail/messages"));
+  it("ayebamail.localhost/api/* passe sans réécriture", () => {
+    const r = middleware(req("http://ayebamail.localhost:3000/api/mail/messages"));
     expect(rw(r)).toBeNull();
     expect(loc(r)).toBeNull();
   });
@@ -71,11 +71,11 @@ describe("middleware — sous-domaines produits", () => {
     expect(rw(r)).toBeNull();
   });
 
-  it("AYEBA_SUBDOMAIN_REDIRECT=1 : apex /mail/x → mail.localhost/x", () => {
+  it("AYEBA_SUBDOMAIN_REDIRECT=1 : apex /mail/x → ayebamail.localhost/x", () => {
     process.env.AYEBA_SUBDOMAIN_REDIRECT = "1";
     try {
       const r = middleware(req("http://localhost:3000/mail/boite"));
-      expect(loc(r)).toContain("mail.localhost");
+      expect(loc(r)).toContain("ayebamail.localhost");
       expect(loc(r)).toContain("/boite");
       const r2 = middleware(req("http://localhost:3000/developers/console"));
       expect(loc(r2)).toContain("developer.localhost");
