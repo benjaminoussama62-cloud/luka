@@ -195,7 +195,7 @@ export default function RootLayout({
               <MarketProvider>
                 <MobileAppBootstrap />
                 <SearchFromUrlGate />
-                {children}
+                <div className="ayeba-scrollroot">{children}</div>
                 <PwaRegister />
                 <VercelMetrics />
               </MarketProvider>

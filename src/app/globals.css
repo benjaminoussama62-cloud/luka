@@ -1165,6 +1165,20 @@ select option {
   padding-top: calc(env(safe-area-inset-top, 0px) + 4.25rem);
 }
 
+/* Dans l'app mobile, le document ne scrolle PAS : le contenu scrolle
+   dans .ayeba-scrollroot. position:fixed ne bouge alors jamais — fini
+   le jitter WKWebView qui faisait "descendre" le header au scroll. */
+body.ayeba-app-shell {
+  height: 100dvh;
+  overflow: hidden;
+}
+body.ayeba-app-shell .ayeba-scrollroot {
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior-y: none;
+  -webkit-overflow-scrolling: touch;
+}
+
 .ayeba-home-header {
   position: fixed;
   top: 0;
@@ -2658,6 +2672,9 @@ select option {
 
 /* ——— Tools dropdown (anchored, high contrast) ——— */
 .ayeba-tools-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   height: 2.5rem;
   border-radius: 9999px;
   border: 1px solid var(--line);

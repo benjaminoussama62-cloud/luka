@@ -97,16 +97,43 @@ export function MobileBrowserChrome({ onSearch }: Props) {
       const { dy, y } = (e as CustomEvent<{ dy: number; y: number }>).detail;
       scrollAccum.current = y <= 8 ? 0 : scrollAccum.current + dy;
       if (y <= 8) setChromeHidden(false);
-      else if (scrollAccum.current > 40) {
+      else if (scrollAccum.current > 56) {
         setChromeHidden(true);
         scrollAccum.current = 0;
-      } else if (scrollAccum.current < -40) {
+      } else if (scrollAccum.current < -56) {
         setChromeHidden(false);
         scrollAccum.current = 0;
       }
     };
     window.addEventListener("ayeba:browser-scroll", onScroll);
     return () => window.removeEventListener("ayeba:browser-scroll", onScroll);
+  }, []);
+
+  // Meme comportement Safari sur le contenu app (accueil, resultats) :
+  // le scroll DOM produit le meme evenement. Capture = capte aussi le
+  // conteneur .ayeba-scrollroot. dy par element, hysteresis anti-jitter.
+  useEffect(() => {
+    const lastY = new WeakMap<Element | Document, number>();
+    const onDomScroll = (e: Event) => {
+      const t = e.target as Element | Document;
+      const y =
+        t === document || t === document.documentElement || t === document.body
+          ? window.scrollY
+          : (t as HTMLElement).scrollTop;
+      const prev = lastY.get(t) ?? y;
+      const dy = y - prev;
+      lastY.set(t, y);
+      if (Math.abs(dy) < 1) return;
+      window.dispatchEvent(
+        new CustomEvent("ayeba:browser-scroll", { detail: { dy, y } }),
+      );
+    };
+    document.addEventListener("scroll", onDomScroll, {
+      capture: true,
+      passive: true,
+    });
+    return () =>
+      document.removeEventListener("scroll", onDomScroll, { capture: true });
   }, []);
 
   // Toasts (telechargements natifs...).

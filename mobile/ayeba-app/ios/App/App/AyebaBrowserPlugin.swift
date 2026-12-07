@@ -252,27 +252,33 @@ public class AyebaBrowserPlugin: CAPPlugin, WKNavigationDelegate, WKUIDelegate, 
     }
 
     /// Capture JPEG de la page — equivalent du draw() Android.
-    /// drawHierarchy rend le DERNIER frame committe : fonctionne meme quand
-    /// le container est masque (vue onglets), contrairement a takeSnapshot
-    /// qui renvoie nil sur une vue non affichee. takeSnapshot reste le
-    /// premier essai (API officielle), drawHierarchy sert de repli fiable.
+    /// drawHierarchy EN PREMIER : synchrone, rend le dernier frame committe
+    /// meme quand le container est masque (vue onglets) — la ou takeSnapshot
+    /// renvoie nil ou n'appelle jamais son callback. takeSnapshot sert de
+    /// repli si drawHierarchy echoue (retourne false).
     @objc func capture(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             guard let wv = self.browserWebView, wv.bounds.width > 0 else {
                 call.resolve([:])
                 return
             }
+            var drew = false
+            let img = UIGraphicsImageRenderer(bounds: wv.bounds).image { _ in
+                drew = wv.drawHierarchy(in: wv.bounds, afterScreenUpdates: false)
+            }
+            if drew, let data = img.jpegData(compressionQuality: 0.55) {
+                call.resolve(["data": "data:image/jpeg;base64," + data.base64EncodedString()])
+                return
+            }
             let config = WKSnapshotConfiguration()
             config.rect = wv.bounds
             wv.takeSnapshot(with: config) { image, _ in
-                let img = image ?? UIGraphicsImageRenderer(bounds: wv.bounds).image { _ in
-                    wv.drawHierarchy(in: wv.bounds, afterScreenUpdates: false)
-                }
-                guard let data = img.jpegData(compressionQuality: 0.55) else {
+                guard let img2 = image,
+                      let data2 = img2.jpegData(compressionQuality: 0.55) else {
                     call.resolve([:])
                     return
                 }
-                call.resolve(["data": "data:image/jpeg;base64," + data.base64EncodedString()])
+                call.resolve(["data": "data:image/jpeg;base64," + data2.base64EncodedString()])
             }
         }
     }

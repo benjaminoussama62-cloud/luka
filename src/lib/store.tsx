@@ -94,7 +94,9 @@ export function AyebaProvider({ children }: { children: ReactNode }) {
       setSearchError(null);
       setHasSearched(true);
       if (typeof window !== "undefined") {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        const root = document.querySelector<HTMLElement>(".ayeba-scrollroot");
+        if (root) root.scrollTo({ top: 0, behavior: "smooth" });
+        else window.scrollTo({ top: 0, behavior: "smooth" });
       }
       try {
         const timeout = window.setTimeout(() => controller.abort(), 30000);
