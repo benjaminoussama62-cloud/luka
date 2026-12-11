@@ -14,7 +14,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { sendExternalMail } from "./smtp";
 import { renderTx, type TxApp, type TxLocale, type TxMessage, type TxType } from "./tx-templates";
 
-const APPS = new Set<TxApp>(["ayeba", "tala", "sombateka", "omega", "mbongo", "mail"]);
+const APPS = new Set<TxApp>(["ayeba", "tala", "sombateka", "omega", "mbongo", "mail", "jemsa"]);
 const LOCALES = new Set<TxLocale>(["fr", "en", "ln", "sw"]);
 const TYPES = new Set<TxType>(["otp", "verify", "reset", "receipt", "invoice", "alert", "welcome", "notification"]);
 
@@ -278,5 +278,6 @@ export async function drainTxQueue(limit = 50): Promise<number> {
 const APP_NAMES: Record<TxApp, string> = {
   ayeba: "Ayeba", mail: "Ayeba Mail", tala: "TALA",
   sombateka: "SombaTeka", omega: "OMEGA", mbongo: "Ayeba Mbongo",
+  jemsa: "Jemsa",
 };
 const appName = (app: TxApp) => APP_NAMES[app] ?? "Ayeba";

@@ -8,7 +8,7 @@
  */
 
 export type TxLocale = "fr" | "en" | "ln" | "sw";
-export type TxApp = "ayeba" | "tala" | "sombateka" | "omega" | "mbongo" | "mail";
+export type TxApp = "ayeba" | "tala" | "sombateka" | "omega" | "mbongo" | "mail" | "jemsa";
 export type TxType =
   | "otp" | "verify" | "reset" | "receipt" | "invoice"
   | "alert" | "welcome" | "notification";
@@ -22,6 +22,7 @@ const BRAND: Record<TxApp, { name: string; color: string; domain: string; icon?:
   sombateka: { name: "SombaTeka", color: "#2563EB", domain: "sombateka.com", tagline: { fr: "Le marché qui vous ressemble", en: "The marketplace made for you", ln: "SombaTeka", sw: "SombaTeka" } },
   omega:     { name: "OMEGA",     color: "#111827", domain: "omega-web.org", icon: "https://omega-web.org/icons/Icon-512.png", tagline: { fr: "Lisez ce qui vous ressemble", en: "Read what feels like you", ln: "OMEGA", sw: "OMEGA" } },
   mbongo:    { name: "Mbongo",    color: "#047857", domain: "ayeba.app",     tagline: { fr: "Votre argent, maîtrisé", en: "Your money, mastered", ln: "Mbongo", sw: "Mbongo" } },
+  jemsa:     { name: "Jemsa",     color: "#0891B2", domain: "jemsa.net",     tagline: { fr: "L'école congolaise en ligne", en: "Congolese school online", ln: "Jemsa", sw: "Jemsa" } },
 };
 
 type Strings = {
